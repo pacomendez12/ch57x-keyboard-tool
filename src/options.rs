@@ -58,7 +58,7 @@ pub enum Command {
     /// Upload key mappings from stdin to device
     Upload(ConfigParams),
 
-    /// Select LED backlight mode
+    /// Configure keyboard LEDs
     Led(LedCommand),
 
     /// Test LED mode specification without device initialization (hidden command)
@@ -75,9 +75,11 @@ pub struct ConfigParams {
 
 #[derive(Parser)]
 pub struct LedCommand {
+    /// Keyboard model (auto-detected if omitted)
     #[arg(long)]
     pub model: Option<KeyboardModel>,
 
+    /// Model-specific LED arguments
     #[arg(num_args=0.., allow_hyphen_values=true)]
     pub args: Vec<String>,
 }
@@ -87,7 +89,7 @@ pub struct TestLedCommand {
     #[arg(long)]
     pub model: KeyboardModel,
 
-    /// LED command arguments (layer and mode)
+    /// LED command arguments (model-specific)
     #[arg(num_args=0.., allow_hyphen_values=true)]
     pub args: Vec<String>,
 }

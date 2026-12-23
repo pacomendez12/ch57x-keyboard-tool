@@ -164,6 +164,28 @@ Set the LED to the first mode (likely "Steady on")
 ./ch57x-keyboard-tool led 1
 ```
 
+#### 0x8850 (4x4 + 3 knobs)
+
+Syntax: `./ch57x-keyboard-tool led <layer> <mode> [color...]`
+
+- *layer* - layer index, 0-2
+- *mode* - LED effect name or number:
+  - `off` - LEDs off (implemented as static black)
+  - `static` / `1` - steady color
+  - `reactive` / `2` - light up while key is pressed
+  - `ripple` / `3` - ripple effect
+  - `rainbow` / `4` - rainbow effect
+- *color...* - optional RGB color(s) in `RRGGBB` format. Pass one color to apply it to all 16 keys, or 16 colors for per-key control. Defaults to black.
+
+Mode `0` freezes the LED renderer on this firmware, and mode `5` is unconfirmed and rejected as unsafe. Use `off` or modes `1-4`.
+
+Changes are written to the selected layer and saved to the keyboard's flash; make sure that layer is active to see them immediately.
+
+```sh
+# Set all keys on layer 0 to red using static mode
+./ch57x-keyboard-tool led 0 static ff0000
+```
+
 ## FAQ
 
 ### How to do ... on key press?

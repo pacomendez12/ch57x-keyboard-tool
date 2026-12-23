@@ -118,7 +118,7 @@ fn main() -> Result<()> {
 
             args.insert(0, "led".to_string());
             keyboard.set_led(&args, &mut output)?;
-            send_to_device(&handle, endpoint, &output)?;
+            send_led_to_device(&handle, endpoint, &output)?;
         }
 
         Command::TestLed(TestLedCommand { model, mut args }) => {
@@ -205,6 +205,30 @@ fn send_to_device(handle: &DeviceHandle<Context>, endpoint: u8, output: &[u8]) -
         debug!("send: {:02x?}", chunk);
         let written = handle.write_interrupt(endpoint, chunk, DEFAULT_TIMEOUT)?;
         ensure!(written == chunk.len(), "not all data written");
+    }
+    Ok(())
+}
+
+fn send_led_to_device(handle: &DeviceHandle<Context>, endpoint: u8, output: &[u8]) -> Result<()> {
+    use std::time::Duration;
+    use log::debug;
+
+    const PACKET_SIZE: usize = 65;
+    const DEFAULT_TIMEOUT: Duration = Duration::from_millis(100);
+    const PACKET_DELAY: Duration = Duration::from_millis(200);
+
+    ensure!(
+        !output.is_empty() && output.len() % PACKET_SIZE == 0,
+        "invalid LED output length"
+    );
+
+    for (index, packet) in output.chunks(PACKET_SIZE).enumerate() {
+        if index != 0 {
+            std::thread::sleep(PACKET_DELAY);
+        }
+        debug!("send: {:02x?}", packet);
+        let written = handle.write_interrupt(endpoint, packet, DEFAULT_TIMEOUT)?;
+        ensure!(written == packet.len(), "not all data written");
     }
     Ok(())
 }
